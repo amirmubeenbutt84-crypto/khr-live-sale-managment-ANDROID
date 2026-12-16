@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+              - name: Install Pillow
+        run: python3 -m pip install Pillow
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -33,6 +35,21 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/khrchemicals/sales
           mkdir -p app/src/main/res/values
+                    mkdir -p app/src/main/res/drawable-nodpi
+
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          source = Path("KHR LOGO.jpg")
+          if not source.exists():
+              raise FileNotFoundError("KHR LOGO.jpg not found in repository")
+
+          img = Image.open(source).convert("RGB")
+          img = ImageOps.fit(img, (512, 512), method=Image.Resampling.LANCZOS)
+          img.save("app/src/main/res/drawable-nodpi/khr_icon.png")
+          print("KHR logo icon created successfully")
+          PY
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -102,6 +119,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
               <application
+                  android:icon="@drawable/khr_icon"
                   android:theme="@style/AppTheme"
                   android:label="KHR CHEMICALS"
                   android:usesCleartextTraffic="false"
